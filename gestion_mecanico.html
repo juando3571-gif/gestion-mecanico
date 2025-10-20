@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión para Mecánico</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #reparaciones-lista {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .reparacion {
+            background-color: #fff;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+        .reparacion h3 {
+            margin-top: 0;
+        }
+        .eliminar-btn {
+            background-color: #f44336;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            float: right;
+        }
+        .eliminar-btn:hover {
+            background-color: #da190b;
+        }
+    </style>
+</head>
+<body>
+    <h1>Sistema de Gestión de Reparaciones para Mecánico</h1>
+    
+    <form id="form-reparacion">
+        <h2>Agregar Nueva Reparación</h2>
+        
+        <label for="nombre-cliente">Nombre del Cliente:</label>
+        <input type="text" id="nombre-cliente" required>
+        
+        <label for="telefono-cliente">Teléfono del Cliente:</label>
+        <input type="tel" id="telefono-cliente" required>
+        
+        <label for="email-cliente">Email del Cliente (opcional):</label>
+        <input type="email" id="email-cliente">
+        
+        <label for="vehiculo">Detalles del Vehículo (marca, modelo, placa):</label>
+        <input type="text" id="vehiculo" required>
+        
+        <label for="descripcion-reparacion">Descripción de la Reparación:</label>
+        <textarea id="descripcion-reparacion" rows="4" required></textarea>
+        
+        <label for="precio">Precio Total:</label>
+        <input type="number" id="precio" step="0.01" required>
+        
+        <label for="fecha">Fecha de la Reparación:</label>
+        <input type="date" id="fecha" required>
+        
+        <button type="submit">Guardar Reparación</button>
+    </form>
+    
+    <div id="reparaciones-lista">
+        <h2>Lista de Reparaciones Guardadas</h2>
+        <!-- Aquí se mostrarán las reparaciones -->
+    </div>
+
+    <script>
+        const form = document.getElementById('form-reparacion');
+        const lista = document.getElementById('reparaciones-lista');
+        
+        // Cargar reparaciones guardadas de localStorage
+        let reparaciones = JSON.parse(localStorage.getItem('reparaciones')) || [];
+        mostrarReparaciones();
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nuevaReparacion = {
+                id: Date.now(),
+                nombreCliente: document.getElementById('nombre-cliente').value,
+                telefonoCliente: document.getElementById('telefono-cliente').value,
+                emailCliente: document.getElementById('email-cliente').value,
+                vehiculo: document.getElementById('vehiculo').value,
+                descripcion: document.getElementById('descripcion-reparacion').value,
+                precio: parseFloat(document.getElementById('precio').value),
+                fecha: document.getElementById('fecha').value
+            };
+            
+            reparaciones.push(nuevaReparacion);
+            localStorage.setItem('reparaciones', JSON.stringify(reparaciones));
+            mostrarReparaciones();
+            form.reset();
+        });
+
+        function mostrarReparaciones() {
+            lista.innerHTML = '<h2>Lista de Reparaciones Guardadas</h2>';
+            reparaciones.forEach(function(rep) {
+                const div = document.createElement('div');
+                div.classList.add('reparacion');
+                div.innerHTML = `
+                    <h3>${rep.nombreCliente} - ${rep.vehiculo}</h3>
+                    <p>Teléfono: ${rep.telefonoCliente}</p>
+                    <p>Email: ${rep.emailCliente || 'No proporcionado'}</p>
+                    <p>Descripción: ${rep.descripcion}</p>
+                    <p>Precio: $${rep.precio.toFixed(2)}</p>
+                    <p>Fecha: ${rep.fecha}</p>
+                    <button class="eliminar-btn" onclick="eliminarReparacion(${rep.id})">Eliminar</button>
+                `;
+                lista.appendChild(div);
+            });
+        }
+
+        function eliminarReparacion(id) {
+            reparaciones = reparaciones.filter(rep => rep.id !== id);
+            localStorage.setItem('reparaciones', JSON.stringify(reparaciones));
+            mostrarReparaciones();
+        }
+    </script>
+</body>
+</html>
